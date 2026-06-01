@@ -20,10 +20,15 @@ namespace HospitalManagementSystem.Controllers
         }
 
         // GET: Doctors
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString)
         {
-            // .Include(d => d.Department) ekleyerek departman isimlerini de çekiyoruz
-            var doctors = _context.Doctors.Include(d => d.Department);
+            var doctors = _context.Doctors.Include(d => d.Department).AsQueryable();
+
+            if (!String.IsNullOrEmpty(searchString))
+            {
+                doctors = doctors.Where(s => s.FullName!.Contains(searchString));
+            }
+
             return View(await doctors.ToListAsync());
         }
 

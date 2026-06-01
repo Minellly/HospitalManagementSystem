@@ -20,12 +20,30 @@ namespace HospitalManagementSystem.Controllers
         }
 
         // GET: Appointments
-        public async Task<IActionResult> Index()
+        // GET: Appointments
+        public async Task<IActionResult> Index(string searchString)
         {
-            // Index sayfasında hasta ve doktor isimlerini çekiyoruz
             var appointments = _context.Appointments
                 .Include(a => a.Patient)
-                .Include(a => a.Doctor);
+                .Include(a => a.Doctor)
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                // Tarih filtresi gelmişse (Bugün butonu)
+                if (DateTime.TryParse(searchString, out DateTime searchDate))
+                {
+                    // Saati dikkate almadan sadece gün, ay, yıl karşılaştırması yapar
+                    appointments = appointments.Where(a => a.AppointmentDate.Date == searchDate.Date);
+                }
+                else
+                {
+                    // İsimlerde arama yapar
+                    appointments = appointments.Where(s => s.Patient.FullName.Contains(searchString)
+                                                        || s.Doctor.FullName.Contains(searchString));
+                }
+            }
+
             return View(await appointments.ToListAsync());
         }
 
@@ -52,12 +70,16 @@ namespace HospitalManagementSystem.Controllers
         }
 
         // GET: Appointments/Create
+        // GET: Appointments/Create
         public IActionResult Create()
         {
-            // Dropdown listeleri için verileri hazırlıyoruz
             ViewData["PatientId"] = new SelectList(_context.Patients, "Id", "FullName");
             ViewData["DoctorId"] = new SelectList(_context.Doctors, "Id", "FullName");
-            return View();
+
+            // Sayfa ilk açıldığında bugünün tarihini ve saatini kutucuğa doldurur
+            var model = new Appointment { AppointmentDate = DateTime.Now };
+
+            return View(model);
         }
 
         // POST: Appointments/Create

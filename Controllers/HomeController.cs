@@ -1,32 +1,33 @@
-using System.Diagnostics;
-using HospitalManagementSystem.Models;
+using HospitalManagementSystem.Data;
 using Microsoft.AspNetCore.Mvc;
+using System.Linq;
 
 namespace HospitalManagementSystem.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
+        private readonly ApplicationDbContext _context;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ApplicationDbContext context)
         {
-            _logger = logger;
+            _context = context;
         }
 
         public IActionResult Index()
         {
+            // Veritabanýndaki güncel sayýlarý alýp ViewBag ile arayüze taþýyoruz
+            ViewBag.DoctorCount = _context.Doctors.Count();
+            ViewBag.PatientCount = _context.Patients.Count();
+            ViewBag.DepartmentCount = _context.Departments.Count();
+            ViewBag.AppointmentCount = _context.Appointments.Count();
+
             return View();
         }
 
+        // Eðer hata sayfasý gerekiyorsa, en basit haliyle bu þekilde býrakabiliriz:
         public IActionResult Privacy()
         {
             return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
 }

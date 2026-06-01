@@ -20,9 +20,19 @@ namespace HospitalManagementSystem.Controllers
         }
 
         // GET: Patients
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString)
         {
-            return View(await _context.Patients.ToListAsync());
+            // Veritabanındaki tüm hastaları Queryable olarak çekiyoruz
+            var patients = from p in _context.Patients
+                           select p;
+
+            // Eğer arama kutusuna bir şey yazıldıysa filtreleme yapıyoruz
+            if (!String.IsNullOrEmpty(searchString))
+            {
+                patients = patients.Where(s => s.FullName!.Contains(searchString));
+            }
+
+            return View(await patients.ToListAsync());
         }
 
         // GET: Patients/Details/5

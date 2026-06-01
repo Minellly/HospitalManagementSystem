@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace HospitalManagementSystem.Models
@@ -8,20 +7,19 @@ namespace HospitalManagementSystem.Models
     {
         public int Id { get; set; }
 
-        [Display(Name = "Patient")]
+        [Required]
         public int PatientId { get; set; }
+        public Patient? Patient { get; set; }
 
-        [Display(Name = "Doctor")]
+        [Required]
         public int DoctorId { get; set; }
+        public Doctor? Doctor { get; set; }
 
-        [DataType(DataType.Date)]
-        [Display(Name = "Date")]
+        [Required]
         public DateTime AppointmentDate { get; set; }
 
-        public string? Status { get; set; } // Soru işareti ekledik, boş geçilebilir
-
-        // İlişkili nesneler (Soru işareti ile nullable yaptık, Create hatasını çözer)
-        public virtual Patient? Patient { get; set; }
-        public virtual Doctor? Doctor { get; set; }
+        // Bu iki satırı MUTLAKA ekle:
+        public string? Description { get; set; }
+        public string? Status { get; set; }
     }
 }

@@ -1,31 +1,29 @@
 ﻿@model IEnumerable<HospitalManagementSystem.Models.Appointment>
 
 @{
-    ViewData["Title"] = "Appointments List"; // Başlığı daha şık yaptık
+    ViewData["Title"] = "Appointments List";
 }
 
-<h1>Appointments</h1>
+<h1 class="display-6 fw-bold">Appointments</h1>
 
-<p>
+<div class="mb-3">
     <a asp-action="Create" class="btn btn-primary">Create New Appointment</a>
-</p>
-<table class="table table-striped">
-    @* table-striped daha düzenli gösterir *@
-    <thead>
+
+    @* Butonlar İngilizceye çevrildi *@
+    <a asp-action="Index" asp-route-searchString="@DateTime.Now.ToString("dd.MM.yyyy")" class="btn btn-info text-white">
+        Today's Appointments
+    </a>
+
+    <a asp-action="Index" class="btn btn-secondary">Show All</a>
+</div>
+
+<table class="table table-striped table-hover shadow-sm">
+    <thead class="table-dark">
         <tr>
-            <th>
-                @* Başlıkta ID yazmasın diye direkt metin yazdık *@
-                Patient
-            </th>
-            <th>
-                Doctor
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.AppointmentDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>@Html.DisplayNameFor(model => model.AppointmentDate)</th>
+            <th>@Html.DisplayNameFor(model => model.Status)</th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -33,25 +31,31 @@
         @foreach (var item in Model)
         {
             <tr>
+                <td>@item.Patient?.FullName</td>
+                <td>@item.Doctor?.FullName</td>
+                <td>@item.AppointmentDate.ToString("dd.MM.yyyy")</td>
                 <td>
-                    @* Sayı yerine modelin içindeki Patient tablosundan FullName çekiyoruz *@
-                    @Html.DisplayFor(modelItem => item.Patient.FullName)
+                    @* Durum ve Renk Mantığı *@
+                    @if (item.AppointmentDate.Date < DateTime.Now.Date)
+                    {
+                        @* Tarihi bugünden küçükse: Kırmızı ve Past *@
+                        <span class="badge bg-danger">Past</span>
+                    }
+                    else if (string.IsNullOrEmpty(item.Status) || item.Status == "Bekliyor" || item.Status == "Pending")
+                    {
+                        @* Tarihi bugün/gelecek ve durumu bekliyorsa: Sarı ve Pending *@
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    }
+                    else
+                    {
+                        @* Tarihi bugün/gelecek ve onaylıysa: Yeşil ve Active *@
+                        <span class="badge bg-success">Active</span>
+                    }
                 </td>
                 <td>
-                    @* Sayı yerine modelin içindeki Doctor tablosundan FullName çekiyoruz *@
-                    @Html.DisplayFor(modelItem => item.Doctor.FullName)
-                </td>
-                <td>
-                    @* Burası modelindeki [DataType] sayesinde artık saatsiz görünecek *@
-                    @Html.DisplayFor(modelItem => item.AppointmentDate)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Status)
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">Details</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
                 </td>
             </tr>
         }
